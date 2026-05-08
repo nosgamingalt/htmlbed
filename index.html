@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Code Bed & Sandbox</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #0f172a;
+            --sidebar-bg: #1e293b;
+            --text-color: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success: #10b981;
+            --code-bg: #0f172a;
+            --font-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            height: 60px;
+            background-color: var(--sidebar-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+        }
+        
+        .logo span {
+            color: #fff;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Filename Config Input */
+        .filename-config {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            margin-right: 10px;
+        }
+
+        .filename-config label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .filename-config input {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            width: 100px;
+            outline: none;
+        }
+
+        button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-color);
+            color: var(--text-color);
+            background-color: rgba(255,255,255,0.05);
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid transparent;
+        }
+        
+        .btn-danger:hover {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+        }
+
+        /* Main Layout */
+        main {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+
+        /* Editor Section */
+        .editor-container {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+            background-color: var(--sidebar-bg);
+        }
+
+        .panel-header {
+            padding: 10px 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background-color: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        textarea {
+            flex: 1;
+            background-color: var(--code-bg);
+            color: #e2e8f0;
+            border: none;
+            resize: none;
+            padding: 20px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.5;
+            outline: none;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+        }
+
+        textarea::placeholder {
+            color: #475569;
+        }
+
+        /* Preview Section */
+        .preview-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #000;
+            position: relative;
+        }
+
+        iframe {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: #fff;
+        }
+
+        /* Status Bar / Toast */
+        .status-bar {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+        }
+
+        .status-bar.show {
+            transform: translateY(0);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            main {
+                flex-direction: column;
+            }
+            .editor-container {
+                width: 100%;
+                height: 40%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            header .logo span {
+                display: none;
+            }
+            .filename-config {
+                display: none; /* Hide config on mobile to save space */
+            }
+        }
+        
+        /* Modal for New Tab instructions */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .modal {
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal h3 {
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .modal p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            <span>DevBed</span>
+        </div>
+        
+        <div class="actions">
+            <!-- Filename Config for Redirect -->
+            <div class="filename-config" title="Name of this HTML file (needed for the redirect to work)">
+                <label>Editor File:</label>
+                <input type="text" id="editorFilename" value="sandbox.html">
+            </div>
+
+            <button class="btn-danger" onclick="clearEditor()" title="Clear Code">Clear</button>
+            <button class="btn-secondary" onclick="openInNewTab()" title="Open raw code in new tab">New Tab</button>
+            <button class="btn-secondary" onclick="downloadLauncher()" title="Save a shortcut that loads this game">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Save Launcher
+            </button>
+            <button class="btn-primary" onclick="runCode()" title="Update Preview (Ctrl+Enter)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Run Code
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Left: Editor -->
+        <section class="editor-container">
+            <div class="panel-header">
+                <span>HTML EDITOR</span>
+                <span style="font-size: 0.75rem; opacity: 0.7;">Paste your game here</span>
+            </div>
+            <textarea id="codeEditor" spellcheck="false" placeholder="<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f0f9ff; text-align: center; }
+    h1 { color: #0284c7; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Hello World!</h1>
+  <p>Edit this code and click Run!</p>
+</body>
+</html>"></textarea>
+        </section>
+
+        <!-- Right: Preview -->
+        <section class="preview-container">
+            <div class="panel-header">
+                <span>LIVE PREVIEW</span>
+                <div id="statusIndicator" style="display:none; color: var(--success); font-size: 0.75rem;">● Updated</div>
+            </div>
+            <iframe id="previewFrame" title="Preview"></iframe>
+            
+            <!-- Toast Notification -->
+            <div class="status-bar" id="toast">
+                <div class="status-dot"></div>
+                <span id="toastMessage">Code updated successfully</span>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Info Modal -->
+    <div class="modal-overlay" id="infoModal">
+        <div class="modal">
+            <h3>Launcher Downloaded!</h3>
+            <p>We have saved your game code to this browser and downloaded a <code>game.html</code> file.</p>
+            <p><strong>Important:</strong> If you rename or move this editor file, make sure to update the "Editor File" name in the top right corner, or the redirect won't find the game.</p>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="closeModal()">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('codeEditor');
+        const iframe = document.getElementById('previewFrame');
+        const toast = document.getElementById('toast');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const infoModal = document.getElementById('infoModal');
+        const filenameInput = document.getElementById('editorFilename');
+
+        // ---------------------------------------------------------
+        // INITIALIZATION & REDIRECT LOGIC
+        // ---------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            // 1. Check if we are coming from a redirect (sessionStorage flag)
+            const loadGameFlag = sessionStorage.getItem('load_game_redirect');
+            
+            if (loadGameFlag === 'true') {
+                // 2. Load the saved code from localStorage
+                const savedCode = localStorage.getItem('saved_game_code');
+                if (savedCode) {
+                    editor.value = savedCode;
+                    showToast("Game loaded from Launcher");
+                } else {
+                    showToast("No saved game found in storage");
+                }
+                // 3. Clear the flag so it doesn't reload on refresh (unless desired)
+                sessionStorage.removeItem('load_game_redirect');
+            }
+
+            // 4. Initial Run
+            runCode();
+        });
+
+        // ---------------------------------------------------------
+        // CORE FUNCTIONS
+        // ---------------------------------------------------------
+
+        function runCode() {
+            const source = editor.value;
+            
+            // Write the source code into the iframe
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            doc.open();
+            doc.write(source);
+            doc.close();
+
+            // Show feedback
+            showToast("Preview updated");
+            
+            // Flash status text
+            statusIndicator.style.display = 'block';
+            setTimeout(() => {
+                statusIndicator.style.display = 'none';
+            }, 2000);
+        }
+
+        // The new "Download Launcher" feature
+        function downloadLauncher() {
+            const code = editor.value;
+            if(!code.trim()) {
+                showToast("Editor is empty!");
+                return;
+            }
+
+            // 1. Save the code to LocalStorage (Persistence)
+            localStorage.setItem('saved_game_code', code);
+
+            // 2. Create the content for the redirect file
+            const editorFilename = filenameInput.value.trim() || 'sandbox.html';
+            
+            const launcherContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Game Launcher</title>
+    <style>
+        body { 
+            background: #0f172a; color: white; font-family: sans-serif; 
+            display: flex; justify-content: center; align-items: center; height: 100vh; 
+            flex-direction: column; gap: 20px; 
+        }
+        .spinner { width: 40px; height: 40px; border: 4px solid #333; border-top: 4px solid #4f46e5; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="spinner"></div>
+    <p>Loading Game...</p>
+    <script>
+        // Set flag to tell the editor to load the game
+        sessionStorage.setItem('load_game_redirect', 'true');
+        
+        // Redirect to the main editor file
+        window.location.href = '${editorFilename}';
+    <\/script>
+</body>
+</html>`;
+
+            // 3. Trigger download of the launcher file
+            const blob = new Blob([launcherContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'game.html'; // The user gets a file named game.html
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            // Show success modal
+            infoModal.classList.add('active');
+        }
+
+        // Standard "Open in new tab" without dependencies
+        function openInNewTab() {
+            const source = editor.value;
+            if(!source.trim()) {
+                showToast("Please enter some code first!");
+                return;
+            }
+            const blob = new Blob([source], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const newWindow = window.open(url, '_blank');
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast("Opened in new tab");
+        }
+
+        function clearEditor() {
+            if(confirm("Are you sure you want to clear your code?")) {
+                editor.value = "";
+                runCode();
+                editor.focus();
+            }
+        }
+
+        // ---------------------------------------------------------
+        // UTILITIES
+        // ---------------------------------------------------------
+
+        function showToast(message) {
+            const msgEl = document.getElementById('toastMessage');
+            msgEl.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function closeModal() {
+            infoModal.classList.remove('active');
+        }
+
+        // Keyboard Shortcut: Ctrl+Enter to Run
+        editor.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.keyCode === 13) {
+                e.preventDefault();
+                runCode();
+            }
+        });
+
+        // Tab key support in textarea
+        editor.addEventListener('keydown', function(e) {
+            if (e.key == 'Tab') {
+                e.preventDefault();
+                var start = this.selectionStart;
+                var end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + "\t" + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 1;
+            }
+        });
+
+    </script>
+</body>
+</html>
